@@ -1019,6 +1019,99 @@
       .journal-table td.wide-cell, .journal-table td[colspan] { grid-column: 1 / -1; }
     }
 
+
+    /* ===== Shelf polish ===== */
+    /* filter tabs: count as small pill */
+    .bookmark-tab .tab-count {
+      min-width: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: rgba(181, 146, 107, 0.14);
+      color: #7A6650;
+      font-size: 0.7rem;
+      line-height: 18px;
+      text-align: center;
+      opacity: 1 !important;
+    }
+    .bookmark-tab.active .tab-count { background: #B5926B; color: #fff; }
+    #yearFilterSelect {
+      border-radius: 999px;
+      padding-left: 14px;
+      border-color: #E0D5C8;
+      box-shadow: 0 2px 8px rgba(88, 76, 64, 0.05);
+    }
+
+    /* card entrance + slight scrapbook tilt */
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    #journalsGrid > * {
+      animation: cardRise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(var(--i, 0) * 70ms);
+    }
+    #journalsGrid > .linen-book-card:nth-child(3n+1) { rotate: -0.35deg; }
+    #journalsGrid > .linen-book-card:nth-child(3n+2) { rotate: 0.3deg; }
+    #journalsGrid > .linen-book-card:hover { rotate: 0deg; }
+
+    .book-countdown {
+      position: relative; z-index: 10;
+      margin: 0 0 8px;
+    }
+    .book-countdown .cd-text {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 0.72rem; color: #6E6257; margin-bottom: 4px;
+    }
+    .book-countdown .cd-text em {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.85rem; color: #7A6F64;
+    }
+    .book-progress {
+      height: 4px; border-radius: 999px;
+      background: rgba(255,255,255,0.6);
+      border: 1px solid rgba(160, 140, 120, 0.2);
+      overflow: hidden;
+    }
+    .book-progress > span {
+      display: block; height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #A9C7E3, #E5B9B3);
+      width: var(--p, 0%);
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* new-journal draft card: whole card clickable, bigger plus */
+    .new-journal-draft-card { cursor: pointer; }
+    .new-journal-draft-card .draft-plus {
+      position: absolute; top: 14px; right: 16px;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.6rem; color: #C2AE98; line-height: 1;
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+    .new-journal-draft-card:hover .draft-plus { transform: rotate(90deg); color: #A88C70; }
+
+    /* empty state */
+    .shelf-empty { text-align: center; padding: 36px 20px; }
+    .shelf-empty svg { width: 120px; height: 96px; margin: 0 auto 10px; display: block; }
+
+    /* extra paper texture on shelf */
+    #shelfView { position: relative; }
+    #shelfView::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(rgba(140,120,100,0.07) 1px, transparent 1px);
+      background-size: 22px 22px;
+      pointer-events: none;
+      z-index: -1;
+      mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 70%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), transparent 70%);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #journalsGrid > * { animation: none; }
+      .book-progress > span { transition: none; }
+    }
+
+
     :focus-visible { outline: 2px solid var(--pastel-sky-deep); outline-offset: 2px; }
   </style>
 </head>
@@ -1240,25 +1333,25 @@
         <button type="button" class="bookmark-tab active" data-status-filter="ALL" onclick="setStatusFilter('ALL')">
           <span class="bookmark-diamond">◆</span>
           <span>全部手帳</span>
-          <span id="countAll" class="num-tabular text-xs opacity-70">(0)</span>
+          <span id="countAll" class="tab-count num-tabular">0</span>
         </button>
         <span class="text-[#DFD5C9] select-none">|</span>
         <button type="button" class="bookmark-tab" data-status-filter="規劃中" onclick="setStatusFilter('規劃中')">
           <span class="bookmark-diamond">◆</span>
           <span>規劃中</span>
-          <span id="countPlanning" class="num-tabular text-xs opacity-70">(0)</span>
+          <span id="countPlanning" class="tab-count num-tabular">0</span>
         </button>
         <span class="text-[#DFD5C9] select-none">|</span>
         <button type="button" class="bookmark-tab" data-status-filter="已出發" onclick="setStatusFilter('已出發')">
           <span class="bookmark-diamond">◆</span>
           <span>已出發</span>
-          <span id="countOngoing" class="num-tabular text-xs opacity-70">(0)</span>
+          <span id="countOngoing" class="tab-count num-tabular">0</span>
         </button>
         <span class="text-[#DFD5C9] select-none">|</span>
         <button type="button" class="bookmark-tab" data-status-filter="已結束" onclick="setStatusFilter('已結束')">
           <span class="bookmark-diamond">◆</span>
           <span>已結束</span>
-          <span id="countEnded" class="num-tabular text-xs opacity-70">(0)</span>
+          <span id="countEnded" class="tab-count num-tabular">0</span>
         </button>
       </div>
 
@@ -1269,10 +1362,6 @@
             <option value="ALL">全部年份</option>
           </select>
         </div>
-
-        <button type="button" class="btn-pastel btn-pastel-primary text-xs sm:text-sm py-1.5 px-3.5 shadow-sm whitespace-nowrap shrink-0" onclick="openCreateJournalModal(false)">
-          ＋ 新增手帳
-        </button>
       </div>
     </div>
 
@@ -2489,6 +2578,36 @@
         return 'trip-status-planning';
       }
 
+      function calcCountdownInfo(tripStart, tripEnd, status) {
+        const day = 86400000;
+        const parse = (v) => { const d = new Date(v + 'T00:00:00'); return isNaN(d) ? null : d; };
+        const now = new Date(); now.setHours(0, 0, 0, 0);
+        const s = tripStart ? parse(tripStart) : null;
+        const e = tripEnd ? parse(tripEnd) : null;
+        if (status === '規劃中') {
+          if (!s) return { text: '日期未定', sub: 'Dates TBD', pct: 0 };
+          const n = Math.round((s - now) / day);
+          return { text: n <= 0 ? '即將出發' : `距出發 ${n} 天`, sub: 'Coming soon', pct: Math.max(4, Math.min(100, 100 - n / 3)) };
+        }
+        if (status === '已出發') {
+          if (s && e) {
+            const total = Math.round((e - s) / day) + 1;
+            const cur = Math.min(total, Math.round((now - s) / day) + 1);
+            return { text: `旅途第 ${cur} / ${total} 天`, sub: 'On the road', pct: cur / total * 100 };
+          }
+          return { text: '旅途中', sub: 'On the road', pct: 50 };
+        }
+        if (e) {
+          const days = Math.round((now - e) / day);
+          let t;
+          if (days < 31) t = `已結束 ${days} 天`;
+          else if (days < 365) t = `已結束 ${Math.floor(days / 30)} 個月`;
+          else t = `已結束 ${Math.floor(days / 365)} 年`;
+          return { text: t, sub: 'Memories', pct: 100 };
+        }
+        return { text: '已結束', sub: 'Memories', pct: 100 };
+      }
+
       function renderShelf() {
         const enriched = shelfIndex.map((item, idx) => ({
           ...item,
@@ -2502,10 +2621,11 @@
         const ongoingCnt = enriched.filter(x => x.status === '已出發').length;
         const endedCnt = enriched.filter(x => x.status === '已結束').length;
 
-        document.getElementById('countAll').textContent = `(${enriched.length})`;
-        document.getElementById('countPlanning').textContent = `(${planningCnt})`;
-        document.getElementById('countOngoing').textContent = `(${ongoingCnt})`;
-        document.getElementById('countEnded').textContent = `(${endedCnt})`;
+        document.getElementById('countAll').textContent = String(enriched.length);
+        document.getElementById('countPlanning').textContent = planningCnt;
+        document.getElementById('countOngoing').textContent = ongoingCnt;
+        document.getElementById('countEnded').textContent = endedCnt;
+
 
         const years = Array.from(new Set(enriched.map(x => x.year))).sort((a, b) => {
           if (a === '未定年份') return 1;
@@ -2531,11 +2651,12 @@
         const grid = document.getElementById('journalsGrid');
 
         const newJournalDraftHtml = `
-          <div class="new-journal-draft-card">
+          <div class="new-journal-draft-card" style="--i:${filtered.length};" onclick="openCreateJournalModal(false)">
+            <span class="draft-plus" aria-hidden="true">＋</span>
             <div class="pastel-wax-seal" aria-hidden="true">✦</div>
             <div class="font-editorial-en italic text-sm text-[#857262] mb-0.5">New Chapter</div>
             <h3 class="font-chapter-ming text-lg text-[#383532] mb-3.5">開啟新手帳</h3>
-            <div class="flex flex-wrap items-center justify-center gap-2">
+            <div class="flex flex-wrap items-center justify-center gap-2" onclick="event.stopPropagation()">
               <button type="button" class="btn-pastel btn-pastel-primary text-xs py-1.5 px-3 shadow-sm" onclick="openCreateJournalModal(false)">
                 ＋ 空白手帳
               </button>
@@ -2548,7 +2669,16 @@
 
         if (filtered.length === 0) {
           grid.innerHTML = `
-            <div class="journal-card p-8 col-span-full text-center space-y-3">
+            <div class="journal-card col-span-full shelf-empty space-y-3">
+              <svg viewBox="0 0 120 96" fill="none" aria-hidden="true">
+                <rect x="22" y="30" width="76" height="52" rx="8" fill="#F8E5E3" stroke="#B89C86" stroke-width="2"/>
+                <path d="M46 30v-8a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v8" stroke="#B89C86" stroke-width="2"/>
+                <path d="M22 52h76" stroke="#B89C86" stroke-width="1.5" stroke-dasharray="4 4"/>
+                <rect x="54" y="48" width="12" height="9" rx="2" fill="#DCEAF5" stroke="#B89C86" stroke-width="1.5"/>
+                <circle cx="94" cy="26" r="11" fill="#F9EFD9" stroke="#C9A985" stroke-width="1.5"/>
+                <path d="M89 26h10M94 21v10" stroke="#C9A985" stroke-width="1.5"/>
+              </svg>
+              <div class="font-editorial-en italic text-lg text-[#857262]">Nothing here yet</div>
               <p class="text-sm text-[#6E675F]">目前沒有符合「${escapeHtml(yearLabel)} · ${escapeHtml(statusLabel)}」的旅行手帳。</p>
               <div class="flex justify-center gap-2">
                 <button type="button" class="btn-pastel btn-pastel-soft text-xs" onclick="setStatusFilter('ALL'); setYearFilter('ALL');">清除篩選</button>
@@ -2559,7 +2689,8 @@
           return;
         }
 
-        const bookCardsHtml = filtered.map(item => {
+        const bookCardsHtml = filtered.map((item, cardIdx) => {
+          item._cd = calcCountdownInfo(item.tripStart, item.tripEnd, item.status);
           const flagCode = (item.tripCountry || 'jp').toLowerCase();
           const theme = getBookThemeByIndex(item.colorIndex);
           const dateRangeText = (item.tripStart || item.tripEnd)
@@ -2575,7 +2706,7 @@
             : '';
 
           return `
-            <article class="linen-book-card" style="background: ${theme.cover};" onclick="openJournal('${item.id}')">
+            <article class="linen-book-card" style="background: ${theme.cover}; --i:${cardIdx};" onclick="openJournal('${item.id}')">
               <div class="linen-book-spine" style="background: ${theme.spine};" aria-hidden="true"></div>
               <div class="linen-inner-frame" aria-hidden="true"></div>
 
@@ -2614,6 +2745,11 @@
                   </div>
                   <p class="font-editorial-en italic text-xs sm:text-[0.84rem] text-[#6E6257] num-tabular">${escapeHtml(dateRangeText)}</p>
                 </div>
+              </div>
+
+              <div class="book-countdown">
+                <div class="cd-text"><span>${escapeHtml(item._cd.text)}</span><em>${escapeHtml(item._cd.sub)}</em></div>
+                <div class="book-progress"><span style="--p:${item._cd.pct.toFixed(0)}%;"></span></div>
               </div>
 
               <div class="book-receipt-footer">
