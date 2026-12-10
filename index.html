@@ -990,6 +990,34 @@
 
     .pastel-toast.show { transform: translateY(0); opacity: 1; }
 
+    /* Cloud Sync Status Pill */
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid #E2DAD0;
+      color: #5C554E;
+      white-space: nowrap;
+    }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #A89F96;
+      flex-shrink: 0;
+    }
+    .sync-dot.is-online { background: #3E7A5B; box-shadow: 0 0 0 3px rgba(62, 122, 91, 0.18); }
+    .sync-dot.is-syncing { background: #C28A48; animation: pulseDot 1s infinite; }
+    .sync-dot.is-offline { background: #B4534B; }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
     @media print { .no-print { display: none !important; } body { background: #FFFFFF !important; } }
 
     .split-chip { display:inline-flex; align-items:center; gap:5px; padding:3px 11px; border:1px solid var(--border-pastel); border-radius:999px; background:#fff; font-size:0.78rem; color:var(--text-muted); cursor:pointer; user-select:none; }
@@ -1059,14 +1087,14 @@
 
       <!-- SHELF MODE: Minimal Top Utility Bar + Centered Editorial Masthead -->
       <div id="shelfHeaderLayout">
-        <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-6">
           <div class="flex items-center gap-2 text-[0.72rem] sm:text-xs tracking-[0.18em] uppercase text-[#7A6E63] font-editorial-en">
             <span>TRAVEL JOURNAL LIBRARY</span>
             <span class="text-[#CBBBA9]">•</span>
-            <span class="hidden sm:inline">PERSONAL COLLECTION</span>
+            <span class="hidden sm:inline">CLOUD SYNC EDITION</span>
           </div>
 
-          <div class="flex items-center gap-2 no-print" id="shelfUtilitySlot"></div>
+          <div class="flex flex-wrap items-center gap-2 no-print" id="shelfUtilitySlot"></div>
         </div>
 
         <div class="text-center max-w-2xl mx-auto pt-1 pb-2">
@@ -1162,6 +1190,28 @@
           <!-- Right Utility Slot -->
           <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print self-end lg:self-center" id="detailUtilitySlot">
             <div id="sharedUtilityControls" class="flex flex-wrap items-center gap-2">
+              <!-- Cloud Sync & Auth Bar -->
+              <div id="cloudAuthGroup" class="flex items-center gap-1.5">
+                <div class="sync-status-pill" id="syncStatusPill" title="雲端資料庫同步狀態">
+                  <span class="sync-dot" id="syncStatusDot"></span>
+                  <span id="syncStatusText">本機模式</span>
+                </div>
+                <button type="button" id="googleLoginBtn" onclick="signInWithGoogle()" class="btn-pastel btn-pastel-primary text-xs py-1.5 px-3 shadow-sm">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                  </svg>
+                  <span>Google 登入同步</span>
+                </button>
+                <div id="userProfileChip" class="hidden items-center gap-1.5 bg-white/85 border border-[#DFD7CE] rounded-xl pl-1.5 pr-2.5 py-1">
+                  <img id="userAvatarImg" src="" alt="User" class="w-5 h-5 rounded-full object-cover border border-[#D2C7BC]" />
+                  <span id="userNameLabel" class="text-xs font-medium text-[#383532] max-w-[90px] truncate"></span>
+                  <button type="button" onclick="signOutGoogle()" class="text-[0.72rem] text-[#8D6E63] hover:text-[#383532] underline ml-1">登出</button>
+                </div>
+              </div>
+
               <div class="inline-flex items-center bg-white/80 border border-[#E2DAD0] rounded-xl p-1 gap-0.5" title="調整字體大小">
                 <button type="button" onclick="setFontScale(0.92)" class="px-2 py-0.5 text-xs rounded-lg hover:bg-[#F3EFEA] text-[#6E675F]">A-</button>
                 <button type="button" onclick="setFontScale(1)" class="px-2 py-0.5 text-xs rounded-lg hover:bg-[#F3EFEA] text-[#383532] font-medium">A</button>
@@ -1220,6 +1270,17 @@
        SHELF VIEW (主頁面：懸浮書籤篩選 + 精裝亞麻手帳書架)
        ======================================================================== -->
   <section id="shelfView" class="journal-main max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-12 space-y-8">
+
+    <!-- Cloud Login Reminder Banner (Shown when logged out) -->
+    <div id="cloudLoginBanner" class="journal-card px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-gradient-to-r from-[#EFF6FC]/90 via-white/90 to-[#FBF0F4]/90 border-[#D8E3EE] no-print">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm text-[#49433E]">
+        <span class="text-base">☁️</span>
+        <span>目前為<strong>本機離線模式</strong>（資料僅存在這台裝置）。登入 <strong>Google 帳號</strong> 即可在電腦、手機與平板間即時雲端同步所有手帳！</span>
+      </div>
+      <button type="button" onclick="signInWithGoogle()" class="btn-pastel btn-pastel-primary text-xs py-1.5 px-3.5 whitespace-nowrap shrink-0">
+        立即登入同步
+      </button>
+    </div>
 
     <!-- Floating Bookmark Tabs & Year Filter -->
     <div class="floating-bookmark-bar flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -1607,7 +1668,7 @@
   <!-- Footer -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-xs text-[#756C63] no-print">
     <p class="font-editorial-en italic text-sm text-[#857B72] mb-1">Travel Journal &amp; Expenses · Jenny design</p>
-    <p>所有資料皆自動儲存於您的瀏覽器本機端，支援多本手帳管理與多格式匯出。</p>
+    <p id="footerStorageHint">登入 Google 帳號即可跨裝置雲端即時同步；未登入時自動儲存於本機瀏覽器。</p>
   </footer>
 
   <!-- Custom Modal & Toast -->
@@ -1622,13 +1683,53 @@
 
   <div id="pastelToast" class="pastel-toast" role="status" aria-live="polite"></div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      collection,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCHO3Mjj1zSsHcxP6n99oEREz0mkW3dvng",
+      authDomain: "travel-a67bd.firebaseapp.com",
+      projectId: "travel-a67bd",
+      storageBucket: "travel-a67bd.firebasestorage.app",
+      messagingSenderId: "416996071098",
+      appId: "1:416996071098:web:71f2c52b35ff1d462e1483",
+      measurementId: "G-38XTH5V6P2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
     (function () {
       'use strict';
 
       const INDEX_KEY = 'french_pastel_travel_index_v1';
       const TRIP_PREFIX = 'french_pastel_travel_trip_';
       const SHELF_TITLE_KEY = 'french_pastel_shelf_title_v1';
+
+      let currentUser = null;
+      let unsubMeta = null;
+      let unsubTrips = null;
+      let unsubActiveTrip = null;
+      let cloudTripsCache = {};
+
       const COUNTRIES = [
         { code: 'jp', name: '日本', landmark: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1800&q=80' },
         { code: 'fr', name: '法國', landmark: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=1800&q=80' },
@@ -1687,6 +1788,17 @@
         '標準雙人房（一大床）', '雙床房（兩小床）', '單人房（一張單人床）',
         '三人房（三張單人床）', '四人家庭房（兩大床）', '和式 / 和洋式客房', '套房 / 獨棟 Villa'
       ];
+
+      function setSyncStatus(mode, text) {
+        const dot = document.getElementById('syncStatusDot');
+        const label = document.getElementById('syncStatusText');
+        if (!dot || !label) return;
+        dot.className = 'sync-dot';
+        if (mode === 'online') dot.classList.add('is-online');
+        else if (mode === 'syncing') dot.classList.add('is-syncing');
+        else if (mode === 'offline') dot.classList.add('is-offline');
+        label.textContent = text;
+      }
 
       function todayISO() {
         const d = new Date();
@@ -1752,6 +1864,25 @@
         };
       }
 
+      function normalizeTripObj(parsed) {
+        const base = getDefaultTripData();
+        if (!parsed || typeof parsed !== 'object') return base;
+        return {
+          ...base,
+          ...parsed,
+          selectedCurrencies: Array.isArray(parsed.selectedCurrencies) && parsed.selectedCurrencies.length ? parsed.selectedCurrencies.slice(0, 1) : ['JPY'],
+          rates: { ...DEFAULT_RATES, ...(parsed.rates || {}) },
+          payers: Array.isArray(parsed.payers) && parsed.payers.length ? parsed.payers : ['小晴', '阿哲'],
+          settledCategories: { ...base.settledCategories, ...(parsed.settledCategories || {}) },
+          settledPayers: parsed.settledPayers && typeof parsed.settledPayers === 'object' ? parsed.settledPayers : {},
+          flights: Array.isArray(parsed.flights) ? parsed.flights : [],
+          stays: Array.isArray(parsed.stays) ? parsed.stays : [],
+          transit: Array.isArray(parsed.transit) ? parsed.transit : [],
+          misc: Array.isArray(parsed.misc) ? parsed.misc : [],
+          foodShop: Array.isArray(parsed.foodShop) ? parsed.foodShop : []
+        };
+      }
+
       let shelfIndex = [];
       let currentTripId = null;
       let state = null;
@@ -1783,47 +1914,57 @@
         };
       }
 
-      function saveIndex() {
+      function saveLocalIndex() {
         try { localStorage.setItem(INDEX_KEY, JSON.stringify(shelfIndex)); } catch (e) {}
       }
 
-      function saveTripData(id, dataObj) {
-        try {
-          localStorage.setItem(TRIP_PREFIX + id, JSON.stringify(dataObj));
-          const meta = buildIndexMeta(id, dataObj);
-          const idx = shelfIndex.findIndex(item => item.id === id);
-          if (idx >= 0) shelfIndex[idx] = { ...shelfIndex[idx], ...meta };
-          else shelfIndex.unshift(meta);
-          saveIndex();
-        } catch (e) {}
-      }
-
-      function loadTripData(id) {
+      function loadLocalTripData(id) {
         try {
           const raw = localStorage.getItem(TRIP_PREFIX + id);
-          const base = getDefaultTripData();
-          if (!raw) return base;
-          const parsed = JSON.parse(raw);
-          return {
-            ...base,
-            ...parsed,
-            selectedCurrencies: Array.isArray(parsed.selectedCurrencies) && parsed.selectedCurrencies.length ? parsed.selectedCurrencies.slice(0, 1) : ['JPY'],
-            rates: { ...DEFAULT_RATES, ...(parsed.rates || {}) },
-            payers: Array.isArray(parsed.payers) && parsed.payers.length ? parsed.payers : ['小晴', '阿哲'],
-            settledCategories: { ...base.settledCategories, ...(parsed.settledCategories || {}) },
-            settledPayers: parsed.settledPayers && typeof parsed.settledPayers === 'object' ? parsed.settledPayers : {},
-            flights: Array.isArray(parsed.flights) ? parsed.flights : [],
-            stays: Array.isArray(parsed.stays) ? parsed.stays : [],
-            transit: Array.isArray(parsed.transit) ? parsed.transit : [],
-            misc: Array.isArray(parsed.misc) ? parsed.misc : [],
-            foodShop: Array.isArray(parsed.foodShop) ? parsed.foodShop : []
-          };
+          if (!raw) return getDefaultTripData();
+          return normalizeTripObj(JSON.parse(raw));
         } catch (e) {
           return getDefaultTripData();
         }
       }
 
-      function initLibrary() {
+      async function saveTripData(id, dataObj) {
+        const meta = buildIndexMeta(id, dataObj);
+        const idx = shelfIndex.findIndex(item => item.id === id);
+        if (idx >= 0) shelfIndex[idx] = { ...shelfIndex[idx], ...meta };
+        else shelfIndex.unshift(meta);
+
+        if (currentUser) {
+          cloudTripsCache[id] = normalizeTripObj(dataObj);
+          setSyncStatus('syncing', '雲端同步中...');
+          try {
+            await setDoc(doc(db, 'users', currentUser.uid, 'trips', id), {
+              ...cloudTripsCache[id],
+              updatedAt: Date.now()
+            });
+            setSyncStatus('online', '已雲端同步');
+          } catch (err) {
+            console.error('Firestore save error:', err);
+            setSyncStatus('offline', '雲端寫入失敗');
+            showToast('雲端儲存發生錯誤，請檢查網路連線');
+          }
+        } else {
+          try {
+            localStorage.setItem(TRIP_PREFIX + id, JSON.stringify(dataObj));
+            saveLocalIndex();
+          } catch (e) {}
+        }
+      }
+
+      function loadTripData(id) {
+        if (currentUser && cloudTripsCache[id]) {
+          return normalizeTripObj(cloudTripsCache[id]);
+        }
+        return loadLocalTripData(id);
+      }
+
+      function initLocalLibrary() {
+        shelfIndex = [];
         try {
           const rawIdx = localStorage.getItem(INDEX_KEY);
           if (rawIdx) {
@@ -1833,10 +1974,16 @@
         } catch (e) { shelfIndex = []; }
 
         if (shelfIndex.length === 0) {
-          saveTripData('trip-kyoto-2025', getDefaultTripData('Kyoto · 京都春日慢旅手帳', '2025-04-08', '2025-04-13', 'jp', true));
+          const d1 = getDefaultTripData('Kyoto · 京都春日慢旅手帳', '2025-04-08', '2025-04-13', 'jp', true);
           const t2 = getDefaultTripData('Paris · 巴黎塞納河秋日手帳', '2027-09-12', '2027-09-20', 'fr', false);
           t2.selectedCurrencies = ['EUR'];
-          saveTripData('trip-paris-2027', t2);
+          localStorage.setItem(TRIP_PREFIX + 'trip-kyoto-2025', JSON.stringify(d1));
+          localStorage.setItem(TRIP_PREFIX + 'trip-paris-2027', JSON.stringify(t2));
+          shelfIndex = [
+            buildIndexMeta('trip-kyoto-2025', d1),
+            buildIndexMeta('trip-paris-2027', t2)
+          ];
+          saveLocalIndex();
         }
 
         try {
@@ -1848,11 +1995,176 @@
         } catch (e) {}
       }
 
+      let shelfTitleTimer = null;
       function updateShelfTitle(val) {
-        try {
-          localStorage.setItem(SHELF_TITLE_KEY, val);
-        } catch (e) {}
+        if (currentUser) {
+          clearTimeout(shelfTitleTimer);
+          shelfTitleTimer = setTimeout(async () => {
+            try {
+              setSyncStatus('syncing', '儲存刊頭...');
+              await setDoc(doc(db, 'users', currentUser.uid, 'meta', 'settings'), {
+                shelfTitle: val,
+                updatedAt: Date.now()
+              }, { merge: true });
+              setSyncStatus('online', '已雲端同步');
+            } catch (e) {
+              setSyncStatus('offline', '同步失敗');
+            }
+          }, 500);
+        } else {
+          try { localStorage.setItem(SHELF_TITLE_KEY, val); } catch (e) {}
+        }
       }
+
+      function detachCloudListeners() {
+        if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+        if (unsubTrips) { unsubTrips(); unsubTrips = null; }
+        if (unsubActiveTrip) { unsubActiveTrip(); unsubActiveTrip = null; }
+      }
+
+      async function migrateLocalTripsToCloudIfEmpty(uid) {
+        try {
+          const rawIdx = localStorage.getItem(INDEX_KEY);
+          const localIdx = rawIdx ? JSON.parse(rawIdx) : [];
+          if (!Array.isArray(localIdx) || localIdx.length === 0) {
+            const d1 = getDefaultTripData('Kyoto · 京都春日慢旅手帳', '2025-04-08', '2025-04-13', 'jp', true);
+            await setDoc(doc(db, 'users', uid, 'trips', 'trip-kyoto-2025'), { ...d1, updatedAt: Date.now() });
+            return;
+          }
+          for (const item of localIdx) {
+            const data = loadLocalTripData(item.id);
+            await setDoc(doc(db, 'users', uid, 'trips', item.id), { ...data, updatedAt: item.updatedAt || Date.now() });
+          }
+          const savedTitle = localStorage.getItem(SHELF_TITLE_KEY);
+          if (savedTitle) {
+            await setDoc(doc(db, 'users', uid, 'meta', 'settings'), { shelfTitle: savedTitle }, { merge: true });
+          }
+          showToast('已自動將本機手帳同步至您的 Google 雲端！');
+        } catch (e) {
+          console.error('Migration error:', e);
+        }
+      }
+
+      function attachCloudListeners(user) {
+        detachCloudListeners();
+        setSyncStatus('syncing', '載入雲端手帳...');
+
+        const metaRef = doc(db, 'users', user.uid, 'meta', 'settings');
+        unsubMeta = onSnapshot(metaRef, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            const titleEl = document.getElementById('shelfMainTitleInput');
+            if (titleEl && typeof data.shelfTitle === 'string' && document.activeElement !== titleEl) {
+              titleEl.value = data.shelfTitle;
+            }
+          }
+        });
+
+        let initialCheckDone = false;
+        const tripsColRef = collection(db, 'users', user.uid, 'trips');
+        unsubTrips = onSnapshot(tripsColRef, async (snapshot) => {
+          if (snapshot.empty && !initialCheckDone) {
+            initialCheckDone = true;
+            await migrateLocalTripsToCloudIfEmpty(user.uid);
+            return;
+          }
+          initialCheckDone = true;
+
+          const newCache = {};
+          const newIndex = [];
+          snapshot.forEach((docSnap) => {
+            const id = docSnap.id;
+            const tripData = normalizeTripObj(docSnap.data());
+            newCache[id] = tripData;
+            const meta = buildIndexMeta(id, tripData);
+            if (docSnap.data().updatedAt) meta.updatedAt = docSnap.data().updatedAt;
+            newIndex.push(meta);
+          });
+
+          newIndex.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          cloudTripsCache = newCache;
+          shelfIndex = newIndex;
+          setSyncStatus('online', '已雲端同步');
+
+          if (!currentTripId) {
+            renderShelf();
+          } else if (cloudTripsCache[currentTripId] && editingRow.id === null) {
+            // Update currently open journal if modified from another device
+            const remote = cloudTripsCache[currentTripId];
+            state = remote;
+            const titleInp = document.getElementById('tripTitleInput');
+            if (titleInp && document.activeElement !== titleInp) titleInp.value = state.tripTitle || '';
+            const noteInp = document.getElementById('storyNoteInput');
+            if (noteInp && document.activeElement !== noteInp) noteInp.value = state.storyNote || '';
+            const startInp = document.getElementById('tripStartInput');
+            if (startInp && document.activeElement !== startInp) startInp.value = state.tripStart || '';
+            const endInp = document.getElementById('tripEndInput');
+            if (endInp && document.activeElement !== endInp) endInp.value = state.tripEnd || '';
+            updateTripDaysBadge();
+            renderFlagPicker();
+            syncCurrencyUI();
+            syncPayersUI();
+            renderAll();
+          }
+        }, (err) => {
+          console.error('Snapshot error:', err);
+          setSyncStatus('offline', '雲端連線中斷');
+        });
+      }
+
+      async function signInWithGoogle() {
+        try {
+          setSyncStatus('syncing', '開啟 Google 登入...');
+          await signInWithPopup(auth, googleProvider);
+        } catch (err) {
+          console.error('Google sign in error:', err);
+          setSyncStatus('offline', '登入未完成');
+          showToast('登入失敗：' + (err.message || '請確認網路與授權網域設定'));
+        }
+      }
+
+      async function signOutGoogle() {
+        try {
+          await signOut(auth);
+          showToast('已登出雲端帳號，切換回本機模式');
+        } catch (err) {
+          showToast('登出失敗');
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        currentUser = user;
+        const loginBtn = document.getElementById('googleLoginBtn');
+        const profileChip = document.getElementById('userProfileChip');
+        const banner = document.getElementById('cloudLoginBanner');
+        const footerHint = document.getElementById('footerStorageHint');
+
+        if (user) {
+          loginBtn.classList.add('hidden');
+          profileChip.classList.remove('hidden');
+          profileChip.classList.add('inline-flex');
+          document.getElementById('userAvatarImg').src = user.photoURL || 'https://www.gravatar.com/avatar/?d=mp';
+          document.getElementById('userNameLabel').textContent = user.displayName || user.email || '已登入';
+          if (banner) banner.classList.add('hidden');
+          if (footerHint) footerHint.textContent = `已登入 ${user.email} · 所有手帳與明細皆自動加密同步至雲端。`;
+          attachCloudListeners(user);
+        } else {
+          detachCloudListeners();
+          cloudTripsCache = {};
+          loginBtn.classList.remove('hidden');
+          profileChip.classList.add('hidden');
+          profileChip.classList.remove('inline-flex');
+          if (banner) banner.classList.remove('hidden');
+          if (footerHint) footerHint.textContent = '目前為本機離線模式；登入 Google 帳號即可在多台裝置間即時雲端同步。';
+          setSyncStatus('default', '本機模式');
+          initLocalLibrary();
+          if (currentTripId) {
+            openShelfView();
+          } else {
+            renderShelf();
+          }
+        }
+      });
 
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
@@ -2161,13 +2473,13 @@
             {
               label: '建立並開啟',
               variant: 'btn-pastel-primary',
-              onClick: () => {
+              onClick: async () => {
                 const t = (document.getElementById('newTripTitle').value || '').trim() || '未命名旅行手帳';
                 const s = document.getElementById('newTripStart').value || '';
                 const e = document.getElementById('newTripEnd').value || '';
                 const c = document.getElementById('newTripCountry').value || 'jp';
                 const id = 'trip-' + Date.now();
-                saveTripData(id, getDefaultTripData(t, s, e, c, withSample));
+                await saveTripData(id, getDefaultTripData(t, s, e, c, withSample));
                 renderShelf();
                 openJournal(id);
                 showToast('已建立新旅行手帳');
@@ -2177,12 +2489,12 @@
         });
       }
 
-      function duplicateJournal(id) {
+      async function duplicateJournal(id) {
         const src = loadTripData(id);
         const newId = 'trip-' + Date.now();
         const copy = JSON.parse(JSON.stringify(src));
         copy.tripTitle = `${src.tripTitle}（副本）`;
-        saveTripData(newId, copy);
+        await saveTripData(newId, copy);
         renderShelf();
         showToast('已複製旅行手帳');
       }
@@ -2198,10 +2510,21 @@
             {
               label: '確認刪除',
               variant: 'btn-pastel-rose',
-              onClick: () => {
-                localStorage.removeItem(TRIP_PREFIX + id);
-                shelfIndex = shelfIndex.filter(t => t.id !== id);
-                saveIndex();
+              onClick: async () => {
+                if (currentUser) {
+                  try {
+                    setSyncStatus('syncing', '刪除中...');
+                    await deleteDoc(doc(db, 'users', currentUser.uid, 'trips', id));
+                    delete cloudTripsCache[id];
+                    setSyncStatus('online', '已雲端同步');
+                  } catch (e) {
+                    setSyncStatus('offline', '刪除失敗');
+                  }
+                } else {
+                  localStorage.removeItem(TRIP_PREFIX + id);
+                  shelfIndex = shelfIndex.filter(t => t.id !== id);
+                  saveLocalIndex();
+                }
                 renderShelf();
                 showToast('已刪除旅行手帳');
               }
@@ -2289,6 +2612,7 @@
         if (f) f.addEventListener('reset', () => setTimeout(() => applyDefaultFormDates(false), 0));
       });
 
+      let metaSaveTimer = null;
       function updateTripMeta() {
         if (!currentTripId || !state) return;
         state.tripTitle = document.getElementById('tripTitleInput').value;
@@ -2297,7 +2621,10 @@
         state.storyNote = document.getElementById('storyNoteInput').value;
         updateTripDaysBadge();
         applyDefaultFormDates(true);
-        saveTripData(currentTripId, state);
+        clearTimeout(metaSaveTimer);
+        metaSaveTimer = setTimeout(() => {
+          saveTripData(currentTripId, state);
+        }, 450);
       }
 
       function updateTripDaysBadge() {
@@ -2847,7 +3174,7 @@
       function handleExcelFileSelected(e) {
         const file = e.target.files?.[0]; if (!file || !window.XLSX) return;
         const reader = new FileReader();
-        reader.onload = (evt) => {
+        reader.onload = async (evt) => {
           try {
             const wb = XLSX.read(evt.target.result, { type: 'array' });
             const infoRows = wb.Sheets['旅程資訊'] ? XLSX.utils.sheet_to_json(wb.Sheets['旅程資訊']) : [];
@@ -2855,7 +3182,7 @@
             const start = infoRows.find(r => r['欄位'] === '出發日期')?.['內容'] || '';
             const end = infoRows.find(r => r['欄位'] === '回程日期')?.['內容'] || '';
             const newId = 'trip-xlsx-' + Date.now();
-            saveTripData(newId, getDefaultTripData(String(title), String(start), String(end), 'jp', false));
+            await saveTripData(newId, getDefaultTripData(String(title), String(start), String(end), 'jp', false));
             renderShelf(); openJournal(newId); showToast('已從 Excel 建立新手帳');
           } catch (err) { showToast('Excel 解析失敗'); }
         };
@@ -2874,11 +3201,11 @@
       function handleJSONFileSelected(e) {
         const file = e.target.files?.[0]; if (!file) return;
         const reader = new FileReader();
-        reader.onload = (evt) => {
+        reader.onload = async (evt) => {
           try {
             const parsed = JSON.parse(evt.target.result);
             const newId = 'trip-json-' + Date.now();
-            saveTripData(newId, { ...getDefaultTripData(), ...parsed });
+            await saveTripData(newId, normalizeTripObj(parsed));
             renderShelf(); openJournal(newId); showToast('已匯入 JSON 成為新手帳');
           } catch (err) { showToast('JSON 格式錯誤'); }
         };
@@ -2895,9 +3222,9 @@
             {
               label: '確認重置',
               variant: 'btn-pastel-rose',
-              onClick: () => {
+              onClick: async () => {
                 state = getDefaultTripData(state.tripTitle, state.tripStart, state.tripEnd, state.tripCountry, true);
-                saveTripData(currentTripId, state); syncCurrencyUI(); syncPayersUI(); renderAll(); showToast('已重置為範例資料');
+                await saveTripData(currentTripId, state); syncCurrencyUI(); syncPayersUI(); renderAll(); showToast('已重置為範例資料');
               }
             }
           ]
@@ -2909,6 +3236,7 @@
       }
 
       Object.assign(window, {
+        signInWithGoogle, signOutGoogle,
         openShelfView, openJournal, updateShelfTitle, setStatusFilter, setYearFilter, openCreateJournalModal, duplicateJournal, deleteJournal,
         updateTripMeta, onAirportCodeChange, toggleFlagPopover, selectCountryFlag, toggleFileMenu, closeFileMenu, setFontScale,
         exportPDF, exportPNG, exportWord, exportExcel, downloadExcelTemplate, triggerExcelImport, handleExcelFileSelected,
@@ -2954,7 +3282,7 @@
       }
       document.querySelectorAll('.journal-table').forEach(enhanceTable);
 
-      initLibrary();
+      initLocalLibrary();
       document.documentElement.style.setProperty('--font-scale', fontScale);
       openShelfView();
     })();
